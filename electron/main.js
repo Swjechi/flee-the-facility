@@ -6,8 +6,27 @@ import { createGameServer } from '../server/index.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let mainWindow = null;
 let localServer = null;
+let activeWsPort = 8080;
 
-function createWindow() {
+function startEmbeddedServer(port) {
+  return new Promise((resolve) => {
+    const srv = createGameServer(port, (err) => {
+      if (err.code === 'EADDRINUSE' && port === 8080) {
+        console.warn('Port 8080 is in use, trying fallback port 18080...');
+        startEmbeddedServer(18080).then(resolve);
+      } else {
+        console.warn(`Local server could not bind port ${port}:`, err.message);
+        resolve({ srv: null, port: 8080 });
+      }
+    });
+
+    srv.wss.on('listening', () => {
+      resolve({ srv, port });
+    });
+  });
+}
+
+function createWindow(wsPort) {
   mainWindow = new BrowserWindow({
     width: 1366,
     height: 820,
@@ -24,21 +43,20 @@ function createWindow() {
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'), {
+      query: { ws: `ws://localhost:${wsPort}` }
+    });
   }
 }
 
-app.whenReady().then(() => {
-  // Start an embedded local WebSocket server on port 8080 if not already running
-  try {
-    localServer = createGameServer(8080);
-  } catch (err) {
-    console.warn('Local server port 8080 already in use, connecting as client only.');
-  }
-  createWindow();
+app.whenReady().then(async () => {
+  const res = await startEmbeddedServer(8080);
+  localServer = res.srv;
+  activeWsPort = res.port;
+  createWindow(activeWsPort);
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(activeWsPort);
   });
 });
 

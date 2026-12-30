@@ -17,7 +17,10 @@ const hud = document.getElementById('hud');
 
 const playerNameInput = document.getElementById('player-name');
 const serverUrlInput = document.getElementById('server-url');
-if (location.protocol.startsWith('http')) {
+const wsParam = new URLSearchParams(location.search).get('ws');
+if (wsParam) {
+  serverUrlInput.value = wsParam;
+} else if (location.protocol.startsWith('http')) {
   const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   serverUrlInput.value = `${wsProto}//${location.host}/ws`;
 }

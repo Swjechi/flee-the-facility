@@ -3,9 +3,17 @@ import crypto from 'crypto';
 import { MSG } from '../src/shared/protocol.js';
 import { Room } from './Room.js';
 
-export function createGameServer(port = 8080) {
+export function createGameServer(port = 8080, onError = null) {
   const wss = new WebSocketServer({ port });
   const rooms = new Map();
+
+  wss.on('error', (err) => {
+    if (onError) {
+      onError(err);
+    } else {
+      console.error('[FTF Server] WebSocket error:', err.message);
+    }
+  });
 
   function generateCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
