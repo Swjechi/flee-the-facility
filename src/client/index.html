@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flee the Facility — Desktop Edition</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Main Menu -->
+  <div id="menu-screen" class="overlay active">
+    <div class="panel menu-panel">
+      <div class="badge-top">DESKTOP MULTIPLAYER</div>
+      <h1>FLEE THE FACILITY</h1>
+      <p class="subtitle">1 Beast vs Survivors • Hack PCs • Avoid Freeze Pods • Escape</p>
+
+      <div class="form-group">
+        <label for="player-name">Player Name</label>
+        <input id="player-name" type="text" value="Survivor01" maxlength="16" />
+      </div>
+
+      <div class="form-group">
+        <label for="server-url">Server WebSocket URL</label>
+        <input id="server-url" type="text" value="ws://localhost:8080" />
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-create-room" class="btn primary">Create Room</button>
+      </div>
+
+      <div class="divider"><span>OR JOIN EXISTING</span></div>
+
+      <div class="btn-row">
+        <input id="room-code-input" type="text" placeholder="ROOM CODE" maxlength="4" style="text-transform:uppercase;" />
+        <button id="btn-join-room" class="btn secondary">Join Room</button>
+      </div>
+
+      <div id="menu-error" class="error-text"></div>
+    </div>
+  </div>
+
+  <!-- Lobby Screen -->
+  <div id="lobby-screen" class="overlay">
+    <div class="panel lobby-panel">
+      <div class="lobby-header">
+        <div>
+          <span class="label-muted">ROOM CODE</span>
+          <div id="lobby-code" class="room-code">----</div>
+        </div>
+        <div class="map-card">
+          <span class="label-muted">ACTIVE MAP</span>
+          <div id="lobby-map-name" class="map-name">Abandoned Research Facility</div>
+          <div id="lobby-map-stats" class="map-stats">6 PCs • 4 Pods • 2 Exits</div>
+        </div>
+      </div>
+
+      <div class="lobby-players" id="lobby-players"></div>
+
+      <div id="host-controls" class="host-controls">
+        <div class="btn-row">
+          <button id="btn-add-bot" class="btn secondary">+ Add AI Bot</button>
+          <button id="btn-remove-bot" class="btn secondary">- Remove Bot</button>
+          <label class="btn secondary file-btn">
+            Import .rbxlx Map
+            <input id="rbxlx-file-input" type="file" accept=".rbxlx,.xml" hidden />
+          </label>
+        </div>
+        <button id="btn-start-match" class="btn primary full-width">START MATCH</button>
+      </div>
+
+      <button id="btn-leave-room" class="btn ghost full-width">Leave Room</button>
+      <div id="lobby-error" class="error-text"></div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div id="hud-role" class="role-badge">SURVIVOR</div>
+      <div id="hud-objective" class="objective-box">COMPUTERS: 0 / 3</div>
+      <div id="hud-timer" class="timer-box">10:00</div>
+    </div>
+
+    <div id="hud-players" class="hud-players"></div>
+
+    <div id="hud-controls-hint" class="controls-hint">
+      Click screen to lock mouse • WASD Move • Space Jump • C Crouch • E Interact • Scroll Zoom
+    </div>
+
+    <div id="hud-prompt" class="interact-prompt hidden"></div>
+
+    <!-- Skill Check Overlay -->
+    <div id="skillcheck-box" class="skillcheck-box hidden">
+      <div class="skillcheck-title">SKILL CHECK — PRESS [SPACE]</div>
+      <div class="skillcheck-track">
+        <div id="skillcheck-zone" class="skillcheck-zone"></div>
+        <div id="skillcheck-needle" class="skillcheck-needle"></div>
+      </div>
+    </div>
+
+    <!-- Beast Ability Bar -->
+    <div id="beast-hud" class="beast-hud hidden">
+      <span>[LMB / F] Hammer Swing</span>
+      <span id="runner-status">[Q] Runner: READY</span>
+    </div>
+  </div>
+
+  <!-- Match End Screen -->
+  <div id="end-screen" class="overlay">
+    <div class="panel end-panel">
+      <h2 id="end-title">MATCH OVER</h2>
+      <p id="end-reason" class="subtitle"></p>
+      <button id="btn-return-lobby" class="btn primary full-width">Return to Lobby</button>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

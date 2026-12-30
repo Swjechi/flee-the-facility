@@ -1,0 +1,44 @@
+{
+  "name": "flee-the-facility-desktop",
+  "version": "1.0.0",
+  "description": "Desktop multiplayer game inspired by Roblox Flee the Facility with Three.js, Electron, Node.js WebSockets, and .rbxlx map import.",
+  "main": "electron/main.js",
+  "type": "module",
+  "scripts": {
+    "dev:server": "node server/index.js",
+    "dev:client": "vite",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "electron": "electron .",
+    "build:client": "vite build",
+    "build": "vite build && electron-builder --dir",
+    "test": "vitest run"
+  },
+  "build": {
+    "appId": "com.swjechi.fleethefacility",
+    "productName": "Flee the Facility",
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "server/**/*",
+      "src/shared/**/*"
+    ],
+    "linux": {
+      "target": ["AppImage"]
+    },
+    "win": {
+      "target": ["nsis", "portable"]
+    }
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0",
+    "three": "^0.170.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.8"
+  }
+}
